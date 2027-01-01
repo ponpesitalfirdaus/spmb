@@ -2,8 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
   <title>SPMB PONPES & SIT AL FIRDAUS</title>
+
+  <!-- Preconnect untuk mempercepat loading font & CDN -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
 
   <link rel="icon" type="image/png" href="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -34,7 +40,7 @@
       --border-color: #1E2E52;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       background-color: var(--bg-canvas);
@@ -49,7 +55,12 @@
       padding: 0;
       overflow-x: hidden;
       min-height: 100vh;
-      transition: background-color 0.3s ease, color 0.3s ease;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Ruang ekstra di bawah untuk bottom footer khusus mobile */
+    @media (max-width: 767.98px) {
+      body { padding-bottom: 84px; }
     }
 
     h1, h2, h3, h4, h5, .font-outfit { font-family: 'Outfit', sans-serif; }
@@ -65,7 +76,7 @@
     .utility-link {
       color: #F8FAFC;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: color 0.2s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -83,7 +94,7 @@
       border: 1px solid rgba(255, 255, 255, 0.18);
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.2s ease, background 0.2s ease;
       font-size: 0.82rem;
     }
     .topbar-icon-btn:hover {
@@ -97,29 +108,25 @@
       position: sticky;
       top: 0;
       z-index: 1020;
-      background: rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-color);
       box-shadow: 0 8px 30px rgba(11, 31, 75, 0.06);
-      transition: background 0.3s ease;
+      transition: background 0.25s ease;
     }
-    body.dark-mode .glass-navbar {
-      background: rgba(11, 22, 48, 0.88);
-    }
+    body.dark-mode .glass-navbar { background: rgba(11, 22, 48, 0.9); }
     .nav-logo {
-      height: 50px;
+      height: 46px;
       width: auto;
       object-fit: contain;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));
     }
-    @media (min-width: 768px) {
-      .nav-logo { height: 62px; }
-    }
+    @media (min-width: 768px) { .nav-logo { height: 62px; } }
     .brand-title {
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       line-height: 1.1;
       letter-spacing: 0.4px;
       background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
@@ -133,7 +140,7 @@
       -webkit-text-fill-color: transparent;
     }
     .brand-subtitle {
-      font-size: 0.85rem;
+      font-size: 0.78rem;
       font-weight: 700;
       color: var(--text-muted);
       letter-spacing: 0.3px;
@@ -151,12 +158,11 @@
       white-space: nowrap;
       padding: 8px 0;
     }
-    body.dark-mode .ticker-wrap {
-      background: rgba(15, 26, 51, 0.9);
-    }
+    body.dark-mode .ticker-wrap { background: rgba(15, 26, 51, 0.9); }
     .ticker-track {
       display: inline-block;
       padding-left: 100%;
+      will-change: transform;
       animation: tickerMove 38s linear infinite;
       font-size: 0.86rem;
       font-weight: 600;
@@ -167,17 +173,193 @@
       0% { transform: translateX(0); }
       100% { transform: translateX(-100%); }
     }
-    .ticker-sep {
-      color: var(--accent-color);
-      margin: 0 22px;
-      font-weight: 800;
-    }
+    .ticker-sep { color: var(--accent-color); margin: 0 22px; font-weight: 800; }
 
     .app-container {
       max-width: 1140px;
-      margin: 22px auto 40px;
+      margin: 20px auto 40px;
       padding: 0 14px;
     }
+
+    /* ================= MOBILE LEFT SIDEBAR (EXPAND/COLLAPSE) ================= */
+    .mobile-side-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 19, 46, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 1060;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .mobile-side-overlay.active { display: block; opacity: 1; }
+
+    .mobile-left-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 268px;
+      background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+      color: #FFFFFF;
+      z-index: 1070;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 6px 0 30px rgba(0, 0, 0, 0.3);
+      overflow-x: hidden;
+    }
+    .mobile-left-sidebar.open { transform: translateX(0); }
+    .mobile-left-sidebar.collapsed { width: 74px; }
+
+    .mobile-sidebar-header {
+      padding: 16px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 68px;
+    }
+    .mobile-left-sidebar.collapsed .mobile-sidebar-brand-text,
+    .mobile-left-sidebar.collapsed .mside-label,
+    .mobile-left-sidebar.collapsed .mside-footer-text {
+      display: none !important;
+    }
+    .mobile-left-sidebar.collapsed .mobile-sidebar-header {
+      justify-content: center;
+      padding: 16px 8px;
+    }
+    .mobile-sidebar-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mobile-left-sidebar.collapsed .mobile-sidebar-toggle-btn i {
+      transform: rotate(180deg);
+    }
+
+    .mside-nav-list { padding: 12px 8px; display: flex; flex-direction: column; gap: 6px; flex-grow: 1; }
+    .mside-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: #E2E8F0;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .mside-item i {
+      width: 24px;
+      text-align: center;
+      font-size: 1.15rem;
+      color: var(--gold-color);
+      flex-shrink: 0;
+    }
+    .mside-item:hover, .mside-item.active {
+      background: rgba(250, 204, 21, 0.16);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #FFFFFF;
+    }
+    .mobile-left-sidebar.collapsed .mside-item {
+      justify-content: center;
+      padding: 12px 0;
+    }
+
+    /* ================= MOBILE BOTTOM FOOTER NAVIGATION ================= */
+    .mobile-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-color);
+      box-shadow: 0 -8px 28px rgba(11, 31, 75, 0.12);
+      z-index: 1035;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 4px env(safe-area-inset-bottom, 0px);
+    }
+    body.dark-mode .mobile-bottom-nav {
+      background: rgba(11, 22, 48, 0.96);
+      border-top-color: var(--border-color);
+    }
+    .mbn-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 6px 2px;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .mbn-item i { font-size: 1.15rem; }
+    .mbn-item:active { transform: scale(0.92); }
+    .mbn-item.active { color: var(--secondary-color); }
+    body.dark-mode .mbn-item.active { color: var(--gold-color); }
+
+    /* Lingkaran menonjol di tengah (Lihat Menu) */
+    .mbn-center-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      height: 100%;
+    }
+    .mbn-center-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+      color: #FFFFFF;
+      border: 4px solid var(--surface);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      transform: translateY(-18px);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .mbn-center-btn:active { transform: translateY(-15px) scale(0.94); }
+    .mbn-center-label {
+      position: absolute;
+      bottom: 6px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      white-space: nowrap;
+    }
+    body.dark-mode .mbn-center-label { color: var(--gold-color); }
 
     /* HERO SHOWCASE */
     .hero-showcase {
@@ -233,7 +415,7 @@
       padding: 22px;
       height: 100%;
       cursor: pointer;
-      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -242,7 +424,7 @@
       overflow: hidden;
     }
     .bento-card:hover {
-      transform: translateY(-6px);
+      transform: translateY(-5px);
       border-color: var(--secondary-color);
       box-shadow: 0 18px 36px rgba(11, 31, 75, 0.12);
     }
@@ -251,9 +433,7 @@
       color: #FFFFFF;
       border: none;
     }
-    .bento-card-primary:hover {
-      box-shadow: 0 22px 42px -10px rgba(2, 132, 199, 0.45);
-    }
+    .bento-card-primary:hover { box-shadow: 0 22px 42px -10px rgba(2, 132, 199, 0.45); }
     .bento-icon {
       width: 52px;
       height: 52px;
@@ -280,7 +460,7 @@
       border: none;
       border-radius: 12px;
       padding: 10px 18px;
-      transition: all 0.25s ease;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .btn-portal-primary:hover {
       transform: translateY(-2px);
@@ -318,12 +498,9 @@
       border-radius: 16px;
       padding: 16px;
       height: 100%;
-      transition: all 0.25s ease;
+      transition: border-color 0.2s ease, transform 0.2s ease;
     }
-    .flow-step-card:hover {
-      border-color: var(--accent-color);
-      transform: translateY(-2px);
-    }
+    .flow-step-card:hover { border-color: var(--accent-color); transform: translateY(-2px); }
     .flow-number {
       width: 34px;
       height: 34px;
@@ -350,10 +527,7 @@
       align-items: center;
       gap: 8px;
     }
-    body.dark-mode .section-header {
-      color: #7DD3FC;
-      background: rgba(2, 132, 199, 0.16);
-    }
+    body.dark-mode .section-header { color: #7DD3FC; background: rgba(2, 132, 199, 0.16); }
 
     .responsive-iframe-wrapper {
       position: relative;
@@ -382,6 +556,165 @@
       border: 1px solid var(--border-color);
       box-shadow: 0 14px 36px rgba(11, 31, 75, 0.08);
       position: relative;
+      width: 100%;
+    }
+    .admin-sidebar {
+      width: 245px;
+      background: linear-gradient(180deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 1050;
+      transition: width 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-x: hidden;
+    }
+    .admin-sidebar.collapsed {
+      width: 72px;
+    }
+    .admin-sidebar.collapsed .admin-brand-text,
+    .admin-sidebar.collapsed .admin-nav-label {
+      display: none !important;
+    }
+    .admin-sidebar.collapsed .admin-sidebar-header {
+      justify-content: center;
+      padding: 16px 8px;
+    }
+    .admin-sidebar.collapsed .admin-nav-item {
+      justify-content: center;
+      padding: 12px 0;
+    }
+    .admin-sidebar.collapsed .admin-nav-item i {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .admin-collapse-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .admin-sidebar.collapsed .admin-collapse-btn i {
+      transform: rotate(180deg);
+    }
+    .admin-sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 62px;
+    }
+    .admin-nav-item {
+      padding: 11px 16px;
+      color: #CBD5E1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .admin-nav-item:hover, .admin-nav-item.active {
+      background: rgba(250, 204, 21, 0.14);
+      color: var(--gold-color);
+      border-left-color: var(--gold-color);
+    }
+    .admin-content-area {
+      flex-grow: 1;
+      padding: 20px;
+      overflow-x: auto;
+      background: var(--bg-canvas);
+      width: 100%;
+    }
+    .stat-card {
+      border-radius: 18px;
+      padding: 20px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+    }
+    .stat-card-total { background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%); }
+    .stat-card-smp { background: linear-gradient(135deg, #0369A1 0%, var(--secondary-color) 100%); }
+    .stat-card-sma { background: linear-gradient(135deg, var(--accent-color) 0%, #F59E0B 100%); }
+
+    /* Mode Full Width 100% saat Portal Admin aktif */
+    body.admin-mode .app-container {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 12px auto 0 !important;
+      padding: 0 12px 90px !important;
+    }
+    @media (min-width: 768px) {
+      body.admin-mode .app-container {
+        padding: 0 20px 90px !important;
+      }
+    }
+
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1040;
+    }
+    .sidebar-overlay.active { display: block; }
+
+    @media (max-width: 767.98px) {
+      .admin-wrapper { flex-direction: column; border-radius: 16px; }
+      .admin-sidebar {
+        position: fixed;
+        top: 0; left: 0;
+        height: 100vh;
+        width: 260px;
+        transform: translateX(-100%);
+      }
+      .admin-sidebar.collapsed { width: 74px; }
+      .admin-sidebar.show-mobile { transform: translateX(0); }
+    }
+
+    /* Footer Khusus Admin (berbeda dari publik, tampil di semua perangkat saat di Portal Admin) */
+    .admin-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: rgba(6, 19, 46, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 2px solid var(--gold-color);
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.25);
+      z-index: 1038;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 8px env(safe-area-inset-bottom, 0px);
+    }
+    .admin-bottom-nav .mbn-item {
+      color: #CBD5E1;
+    }
+    .admin-bottom-nav .mbn-item.active,
+    .admin-bottom-nav .mbn-item:hover {
+      color: var(--gold-color);
+    }
+    .admin-bottom-nav .mbn-center-btn {
+      border-color: var(--primary-dark);
+      background: linear-gradient(135deg, var(--gold-color) 0%, var(--accent-color) 100%);
+      color: var(--primary-dark);
+    }
+    .admin-bottom-nav .mbn-center-label {
+      color: var(--gold-color);
     }
     .admin-sidebar {
       width: 245px;
@@ -455,7 +788,7 @@
       .admin-sidebar.show-mobile { transform: translateX(0); }
     }
 
-    /* FLOATING WA */
+    /* FLOATING WA (naik sedikit di mobile agar tidak tabrakan dengan bottom nav) */
     .btn-float-wa {
       position: fixed;
       bottom: 20px;
@@ -463,24 +796,27 @@
       background: linear-gradient(135deg, #25D366, #16A34A);
       color: #FFFFFF;
       border-radius: 50%;
-      width: 56px;
-      height: 56px;
+      width: 54px;
+      height: 54px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
+      font-size: 26px;
       box-shadow: 0 8px 22px rgba(37, 211, 102, 0.45);
-      z-index: 999;
+      z-index: 1030;
       text-decoration: none;
       transition: transform 0.25s ease;
     }
     .btn-float-wa:hover { color: #FFFFFF; transform: scale(1.1); }
+    @media (max-width: 767.98px) {
+      .btn-float-wa { bottom: 84px; right: 14px; width: 48px; height: 48px; font-size: 24px; }
+    }
 
     /* PRINT A4 */
     @media print {
       @page { size: A4 portrait; margin: 8mm 10mm; }
-      body { background: #FFFFFF !important; color: #000000 !important; font-size: 8.5pt !important; }
-      .no-print, .utility-topbar, .glass-navbar, .ticker-wrap, .btn-float-wa, footer { display: none !important; }
+      body { background: #FFFFFF !important; color: #000000 !important; font-size: 8.5pt !important; padding-bottom: 0 !important; }
+      .no-print, .utility-topbar, .glass-navbar, .ticker-wrap, .btn-float-wa, .mobile-bottom-nav, .mobile-left-sidebar, .mobile-side-overlay, footer { display: none !important; }
       #searchResultSection { display: block !important; border: none !important; box-shadow: none !important; }
       .print-card-box { border: 1px dashed #333 !important; padding: 10px !important; border-radius: 6px !important; margin-bottom: 10px !important; page-break-inside: avoid !important; }
       .print-table { width: 100% !important; border-collapse: collapse !important; margin-bottom: 6px !important; }
@@ -492,6 +828,55 @@
 </head>
 <body>
 
+  <!-- MOBILE LEFT SIDEBAR OVERLAY (KHUSUS MOBILE) -->
+  <div id="mobileSideOverlay" class="mobile-side-overlay d-md-none no-print" onclick="toggleMobileLeftSidebar()"></div>
+
+  <!-- MOBILE LEFT SIDEBAR (BISA DIPERLEBAR & DICIUTKAN, KHUSUS MOBILE) -->
+  <aside id="mobileLeftSidebar" class="mobile-left-sidebar d-md-none no-print" aria-label="Menu Samping Mobile">
+    <div class="mobile-sidebar-header">
+      <div class="d-flex align-items-center gap-2 overflow-hidden">
+        <img src="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM" alt="Logo" style="height:34px; width:auto; flex-shrink:0;">
+        <div class="mobile-sidebar-brand-text lh-sm">
+          <div class="fw-bold small text-warning">SPMB AL FIRDAUS</div>
+          <div style="font-size:0.68rem;" class="opacity-75">Menu Navigasi</div>
+        </div>
+      </div>
+      <button type="button" class="mobile-sidebar-toggle-btn" onclick="toggleMobileSidebarCollapse()" title="Perlebar / Ciutkan Menu">
+        <i class="fa-solid fa-angles-left" style="transition: transform 0.25s ease;"></i>
+      </button>
+    </div>
+
+    <nav class="mside-nav-list">
+      <div class="mside-item" data-nav="form" onclick="navigateFromMobileMenu('form')">
+        <i class="fa-solid fa-user-plus"></i>
+        <span class="mside-label">Pendaftaran</span>
+      </div>
+      <div class="mside-item" data-nav="alur" onclick="navigateFromMobileMenu('alur')">
+        <i class="fa-solid fa-route"></i>
+        <span class="mside-label">Lihat Alur</span>
+      </div>
+      <div class="mside-item" data-nav="cek" onclick="navigateFromMobileMenu('cek')">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span class="mside-label">Cek Pendaftaran</span>
+      </div>
+      <div class="mside-item" data-nav="brosur" onclick="navigateFromMobileMenu('brosur')">
+        <i class="fa-solid fa-file-pdf"></i>
+        <span class="mside-label">Brosur</span>
+      </div>
+      <div class="mside-item" data-nav="biaya" onclick="navigateFromMobileMenu('biaya')">
+        <i class="fa-solid fa-wallet"></i>
+        <span class="mside-label">Rincian Biaya</span>
+      </div>
+    </nav>
+
+    <div class="p-3 border-top border-white border-opacity-10 d-flex align-items-center justify-content-between gap-2">
+      <div class="mside-footer-text small opacity-75">Mode Mobile</div>
+      <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-2 py-1" onclick="toggleMobileLeftSidebar()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </aside>
+
   <!-- FLOATING WHATSAPP -->
   <a id="btnFloatingWA" href="https://wa.me/6281234567890" target="_blank" class="btn-float-wa no-print" title="Hubungi WhatsApp Panitia">
     <i class="fa-brands fa-whatsapp"></i>
@@ -500,7 +885,6 @@
   <!-- 1. UTILITY TOP BAR -->
   <div class="utility-topbar no-print">
     <div class="container-fluid px-3 px-md-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
-      <!-- Kiri: Alamat (Maps) + Hari, Tanggal, Jam Digital -->
       <div class="d-flex align-items-center gap-3 flex-wrap">
         <a id="topBarAlamatLink" href="https://maps.google.com/?q=Ponpes+SIT+Al+Firdaus+Bandar+Lampung" target="_blank" class="utility-link fw-semibold">
           <i class="fa-solid fa-location-dot text-warning"></i>
@@ -512,7 +896,6 @@
         </span>
       </div>
 
-      <!-- Kanan: Hanya Ikon Sosmed, Dark/Light Mode, Login Admin -->
       <div class="d-flex align-items-center gap-2">
         <a id="topBarFbLink" href="https://facebook.com" target="_blank" class="topbar-icon-btn" title="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
         <a id="topBarIgLink" href="https://instagram.com" target="_blank" class="topbar-icon-btn" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -531,23 +914,31 @@
   <!-- 2. STICKY GLASS NAVBAR -->
   <nav class="glass-navbar no-print">
     <div class="container-fluid px-3 px-md-4 py-2 d-flex align-items-center justify-content-between gap-2">
-      <div class="d-flex align-items-center gap-2 gap-md-3" style="cursor:pointer;" onclick="showHomeView()">
-        <img src="https://lh3.googleusercontent.com/d/1qkUSaFeMdT9b2axfEbrz1U60luctFuGG" alt="Ponpes Logo" class="nav-logo">
-        <div>
-          <h1 class="brand-title">SPMB AL FIRDAUS</h1>
-          <div class="brand-subtitle">PONPES &amp; SIT • Bandar Lampung</div>
+      <div class="d-flex align-items-center gap-2 gap-md-3">
+        <!-- Tombol Menu Samping Kiri (Hanya Mobile) -->
+        <button type="button" class="btn btn-sm d-md-none border rounded-3 px-2 py-1" style="color: var(--primary-color); border-color: var(--border-color);" onclick="toggleMobileLeftSidebar()" title="Buka Menu Samping">
+          <i class="fa-solid fa-bars fs-5"></i>
+        </button>
+
+        <div class="d-flex align-items-center gap-2 gap-md-3" style="cursor:pointer;" onclick="showHomeView()">
+          <img src="https://lh3.googleusercontent.com/d/1qkUSaFeMdT9b2axfEbrz1U60luctFuGG" alt="Ponpes Logo" class="nav-logo" loading="eager">
+          <div>
+            <h1 class="brand-title">SPMB AL FIRDAUS</h1>
+            <div class="brand-subtitle">PONPES &amp; SIT • Bandar Lampung</div>
+          </div>
         </div>
       </div>
+
       <div class="d-flex align-items-center gap-2 gap-md-3">
         <span id="displayHeaderTA" class="badge rounded-pill px-3 py-2 fw-bold d-none d-sm-inline-flex align-items-center gap-1" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: var(--gold-color); font-size:0.8rem;">
           <i class="fa-solid fa-calendar-check"></i> T.A 2027 / 2028
         </span>
-        <img src="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM" alt="SIT Logo" class="nav-logo">
+        <img src="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM" alt="SIT Logo" class="nav-logo" loading="eager">
       </div>
     </div>
   </nav>
 
-  <!-- 3. RUNNING TEXT (SAPAAN, AYAT AL-QURAN, HADITS) -->
+  <!-- 3. RUNNING TEXT -->
   <div class="ticker-wrap no-print">
     <div class="ticker-track">
       <span><i class="fa-solid fa-hand-sparkles text-warning me-1"></i> Ahlan Wa Sahlan di Portal Resmi SPMB Ponpes &amp; SIT Al Firdaus Bandar Lampung — Mencetak Generasi Rabbani &amp; Berprestasi!</span>
@@ -588,7 +979,7 @@
             </div>
           </div>
 
-          <div class="col-12 col-lg-5">
+          <div class="col-12 col-lg-5" id="cekPendaftaranBox">
             <div class="hero-search-box">
               <h6 class="fw-bold mb-1"><i class="fa-solid fa-magnifying-glass text-warning me-2"></i>Cek Status Pendaftaran</h6>
               <p class="small text-muted mb-2">Masukkan Nama, No. WA Wali, atau No. Registrasi Ananda.</p>
@@ -675,12 +1066,12 @@
 
       <div class="no-print">
         <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-3">
-          <img src="https://lh3.googleusercontent.com/d/1qkUSaFeMdT9b2axfEbrz1U60luctFuGG" style="height:52px;" alt="Ponpes">
+          <img src="https://lh3.googleusercontent.com/d/1qkUSaFeMdT9b2axfEbrz1U60luctFuGG" style="height:52px;" alt="Ponpes" loading="lazy">
           <div class="text-center">
             <h6 class="fw-bold mb-0">BUKTI PENDAFTARAN SPMB</h6>
             <div class="small fw-bold" style="color: var(--secondary-color);">PONPES &amp; SIT AL FIRDAUS BANDAR LAMPUNG</div>
           </div>
-          <img src="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM" style="height:52px;" alt="SIT">
+          <img src="https://lh3.googleusercontent.com/d/1sfYAZTDjLlqYnCvdwf1m4M_4E-MFrjnM" style="height:52px;" alt="SIT" loading="lazy">
         </div>
 
         <div class="table-responsive mb-3">
@@ -791,7 +1182,7 @@
       </div>
     </div>
 
-    <!-- ================= B. ALUR PENDAFTARAN (2 TAB: ONLINE & OFFLINE) ================= -->
+    <!-- ================= B. ALUR PENDAFTARAN ================= -->
     <div id="alurSection" class="surface-card d-none no-print">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <button type="button" onclick="showHomeView()" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3">
@@ -813,12 +1204,8 @@
         </li>
       </ul>
 
-      <div id="panelAlurOnline">
-        <div id="alurOnlineContainer" class="row g-3"></div>
-      </div>
-      <div id="panelAlurOffline" class="d-none">
-        <div id="alurOfflineContainer" class="row g-3"></div>
-      </div>
+      <div id="panelAlurOnline"><div id="alurOnlineContainer" class="row g-3"></div></div>
+      <div id="panelAlurOffline" class="d-none"><div id="alurOfflineContainer" class="row g-3"></div></div>
     </div>
 
     <!-- ================= C. BROSUR SPMB ================= -->
@@ -830,11 +1217,11 @@
         <h5 class="fw-bold mb-0"><i class="fa-solid fa-file-pdf text-warning me-2"></i>Brosur Resmi SPMB</h5>
       </div>
       <div class="responsive-iframe-wrapper">
-        <iframe id="iframeBrosur" src="https://drive.google.com/file/d/1FUfbrlwMNSHHc_8eEw1xd02qsgVWLaPm/preview" allow="autoplay"></iframe>
+        <iframe id="iframeBrosur" loading="lazy" data-src="https://drive.google.com/file/d/1FUfbrlwMNSHHc_8eEw1xd02qsgVWLaPm/preview" allow="autoplay"></iframe>
       </div>
     </div>
 
-    <!-- ================= D. RINCIAN BIAYA (2 TAB: SMP IT & SMA IT) ================= -->
+    <!-- ================= D. RINCIAN BIAYA ================= -->
     <div id="biayaSection" class="surface-card d-none no-print">
       <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
         <button type="button" onclick="showHomeView()" class="btn btn-outline-secondary btn-sm fw-bold rounded-pill px-3">
@@ -857,7 +1244,7 @@
       </ul>
 
       <div class="responsive-iframe-wrapper">
-        <iframe id="iframeBiaya" src="https://drive.google.com/file/d/1wxYJIeeNwzz4pX9NS3fMSjm6uUL6SBgQ/preview" allow="autoplay"></iframe>
+        <iframe id="iframeBiaya" loading="lazy" data-src="https://drive.google.com/file/d/1wxYJIeeNwzz4pX9NS3fMSjm6uUL6SBgQ/preview" allow="autoplay"></iframe>
       </div>
     </div>
 
@@ -883,7 +1270,7 @@
           </div>
           <div class="col-md-5 mb-3">
             <label class="form-label fw-bold small">Jenis Kelamin <span class="text-danger">*</span></label>
-            <div class="p-2 border rounded bg-light d-flex justify-content-around">
+            <div class="p-2 border rounded bg-light d-flex justify-content-around text-dark">
               <div class="form-check">
                 <input class="form-check-input" type="radio" name="jenisKelamin" value="Laki-laki" id="jkL" required>
                 <label class="form-check-label fw-semibold small" for="jkL">Laki-laki</label>
@@ -990,22 +1377,27 @@
         <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar()"></div>
         <div id="adminSidebar" class="admin-sidebar">
           <div class="admin-sidebar-header">
-            <span class="fw-bold text-warning small"><i class="fa-solid fa-shield-halved me-1"></i> ADMIN PANEL</span>
-            <i class="fa-solid fa-xmark d-md-none" style="cursor:pointer;" onclick="toggleSidebar()"></i>
+            <span class="fw-bold text-warning small admin-brand-text"><i class="fa-solid fa-shield-halved me-1"></i> ADMIN PANEL</span>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="admin-collapse-btn" onclick="toggleAdminSidebarCollapse()" title="Perlebar / Ciutkan Menu">
+                <i class="fa-solid fa-angles-left" style="transition: transform 0.25s ease;"></i>
+              </button>
+              <i class="fa-solid fa-xmark d-md-none ms-1" style="cursor:pointer;" onclick="toggleSidebar()"></i>
+            </div>
           </div>
           <div class="mt-2">
-            <div id="navDashboard" class="admin-nav-item active" onclick="switchAdminTab('dashboard')"><i class="fa-solid fa-chart-pie"></i> Dashboard</div>
-            <div id="navData" class="admin-nav-item" onclick="switchAdminTab('data')"><i class="fa-solid fa-table-list"></i> Kelola Data</div>
-            <div id="navArsip" class="admin-nav-item" onclick="switchAdminTab('arsip')"><i class="fa-solid fa-box-archive"></i> Arsip Tahunan</div>
-            <div id="navAlur" class="admin-nav-item" onclick="switchAdminTab('alur')"><i class="fa-solid fa-route"></i> Alur Pendaftaran</div>
-            <div id="navBiaya" class="admin-nav-item" onclick="switchAdminTab('biaya')"><i class="fa-solid fa-wallet"></i> Biaya Daftar</div>
-            <div id="navBrosur" class="admin-nav-item" onclick="switchAdminTab('brosur')"><i class="fa-solid fa-file-pdf"></i> Menu Brosur</div>
-            <div id="navTest" class="admin-nav-item" onclick="switchAdminTab('test')"><i class="fa-solid fa-calendar-check"></i> Tes SPMB</div>
-            <div id="navSosmed" class="admin-nav-item" onclick="switchAdminTab('sosmed')"><i class="fa-solid fa-share-nodes"></i> Sosmed &amp; Alamat</div>
-            <div id="navSetting" class="admin-nav-item" onclick="switchAdminTab('setting')"><i class="fa-solid fa-sliders"></i> Setting</div>
+            <div id="navDashboard" class="admin-nav-item active" onclick="switchAdminTab('dashboard')" title="Dashboard"><i class="fa-solid fa-chart-pie"></i> <span class="admin-nav-label">Dashboard</span></div>
+            <div id="navData" class="admin-nav-item" onclick="switchAdminTab('data')" title="Kelola Data"><i class="fa-solid fa-table-list"></i> <span class="admin-nav-label">Kelola Data</span></div>
+            <div id="navArsip" class="admin-nav-item" onclick="switchAdminTab('arsip')" title="Arsip Tahunan"><i class="fa-solid fa-box-archive"></i> <span class="admin-nav-label">Arsip Tahunan</span></div>
+            <div id="navAlur" class="admin-nav-item" onclick="switchAdminTab('alur')" title="Alur Pendaftaran"><i class="fa-solid fa-route"></i> <span class="admin-nav-label">Alur Pendaftaran</span></div>
+            <div id="navBiaya" class="admin-nav-item" onclick="switchAdminTab('biaya')" title="Biaya Daftar"><i class="fa-solid fa-wallet"></i> <span class="admin-nav-label">Biaya Daftar</span></div>
+            <div id="navBrosur" class="admin-nav-item" onclick="switchAdminTab('brosur')" title="Menu Brosur"><i class="fa-solid fa-file-pdf"></i> <span class="admin-nav-label">Menu Brosur</span></div>
+            <div id="navTest" class="admin-nav-item" onclick="switchAdminTab('test')" title="Tes SPMB"><i class="fa-solid fa-calendar-check"></i> <span class="admin-nav-label">Tes SPMB</span></div>
+            <div id="navSosmed" class="admin-nav-item" onclick="switchAdminTab('sosmed')" title="Sosmed & Alamat"><i class="fa-solid fa-share-nodes"></i> <span class="admin-nav-label">Sosmed &amp; Alamat</span></div>
+            <div id="navSetting" class="admin-nav-item" onclick="switchAdminTab('setting')" title="Setting"><i class="fa-solid fa-sliders"></i> <span class="admin-nav-label">Setting</span></div>
           </div>
           <div class="mt-auto border-top border-secondary p-2">
-            <div class="admin-nav-item text-danger" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Keluar</div>
+            <div class="admin-nav-item text-danger" onclick="logoutAdmin()" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i> <span class="admin-nav-label">Keluar</span></div>
           </div>
         </div>
 
@@ -1014,9 +1406,24 @@
           <div id="tabDashboard">
             <h5 class="fw-bold mb-3">Dashboard Ringkasan SPMB</h5>
             <div class="row g-3 mb-4">
-              <div class="col-12 col-sm-4"><div class="stat-card stat-card-total"><small class="opacity-75">Total Pendaftar</small><h2 id="statTotal" class="fw-bold mb-0">0</h2></div></div>
-              <div class="col-6 col-sm-4"><div class="stat-card stat-card-smp"><small class="opacity-75">SMP IT</small><h2 id="statSMP" class="fw-bold mb-0">0</h2></div></div>
-              <div class="col-6 col-sm-4"><div class="stat-card stat-card-sma"><small class="opacity-75">SMA IT</small><h2 id="statSMA" class="fw-bold mb-0">0</h2></div></div>
+              <div class="col-12 col-sm-4">
+                <div class="stat-card stat-card-total d-flex align-items-center justify-content-between">
+                  <div><small class="opacity-75">Total Pendaftar</small><h2 id="statTotal" class="fw-bold mb-0">0</h2></div>
+                  <i class="fa-solid fa-users fa-2x opacity-50"></i>
+                </div>
+              </div>
+              <div class="col-6 col-sm-4">
+                <div class="stat-card stat-card-smp d-flex align-items-center justify-content-between">
+                  <div><small class="opacity-75">SMP IT</small><h2 id="statSMP" class="fw-bold mb-0">0</h2></div>
+                  <i class="fa-solid fa-school fa-2x opacity-50"></i>
+                </div>
+              </div>
+              <div class="col-6 col-sm-4">
+                <div class="stat-card stat-card-sma d-flex align-items-center justify-content-between">
+                  <div><small class="opacity-75">SMA IT</small><h2 id="statSMA" class="fw-bold mb-0">0</h2></div>
+                  <i class="fa-solid fa-graduation-cap fa-2x opacity-50"></i>
+                </div>
+              </div>
             </div>
             <div class="alert alert-info rounded-4">Atur <strong>Tahun Ajaran Aktif</strong> dan <strong>Custom Warna Tema</strong> pada menu <strong>Setting</strong>.</div>
           </div>
@@ -1157,12 +1564,12 @@
             <h5 class="fw-bold mb-3">Pengaturan Sistem, T.A. &amp; Custom Warna</h5>
             <div class="card border-0 shadow-sm rounded-4 p-4">
               <form onsubmit="handleSaveAdminSettings(event)">
-                <div class="mb-3 p-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
+                <div class="mb-3 p-3 bg-light rounded-3 border d-flex align-items-center justify-content-between text-dark">
                   <div><h6 class="fw-bold mb-0">Status Portal SPMB</h6><small class="text-muted">Aktifkan atau nonaktifkan portal publik.</small></div>
                   <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="settingPortalActive" style="width:3em;height:1.5em;"><label class="form-check-label fw-bold ms-2" id="lblPortalStatus">AKTIF</label></div>
                 </div>
 
-                <div class="mb-3 p-3 bg-light rounded-3 border">
+                <div class="mb-3 p-3 bg-light rounded-3 border text-dark">
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
                     <div>
                       <h6 class="fw-bold mb-0"><i class="fa-solid fa-palette text-warning me-1"></i> Custom Warna Tema Website</h6>
@@ -1192,10 +1599,62 @@
       </div>
     </div>
 
-    <footer class="text-center mt-5 text-muted small no-print">
+    <footer class="text-center mt-5 mb-4 text-muted small no-print">
       &copy; 2026–2027 <strong>Ponpes &amp; SIT Al Firdaus Bandar Lampung</strong> • Portal SPMB Online
     </footer>
   </div>
+
+  <!-- MOBILE BOTTOM FOOTER NAVIGATION (KHUSUS MOBILE / PUBLIK) -->
+  <nav id="publicBottomNav" class="mobile-bottom-nav d-md-none no-print" aria-label="Navigasi Bawah Mobile">
+    <button type="button" class="mbn-item" data-mbn="form" onclick="navigateFromMobileMenu('form')">
+      <i class="fa-solid fa-user-plus"></i>
+      <span>Pendaftaran</span>
+    </button>
+    <button type="button" class="mbn-item" data-mbn="alur" onclick="navigateFromMobileMenu('alur')">
+      <i class="fa-solid fa-route"></i>
+      <span>Lihat Alur</span>
+    </button>
+    <div class="mbn-center-wrap">
+      <button type="button" class="mbn-center-btn" onclick="toggleMobileLeftSidebar()" title="Lihat Menu">
+        <i class="fa-solid fa-grip"></i>
+      </button>
+      <span class="mbn-center-label">Lihat Menu</span>
+    </div>
+    <button type="button" class="mbn-item" data-mbn="cek" onclick="navigateFromMobileMenu('cek')">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span>Cek Data</span>
+    </button>
+    <button type="button" class="mbn-item" data-mbn="biaya" onclick="navigateFromMobileMenu('biaya')">
+      <i class="fa-solid fa-wallet"></i>
+      <span>Rincian Biaya</span>
+    </button>
+  </nav>
+
+  <!-- FOOTER NAVIGATION KHUSUS PORTAL ADMIN -->
+  <nav id="adminBottomNav" class="admin-bottom-nav d-none d-md-none no-print" aria-label="Navigasi Bawah Portal Admin">
+    <button type="button" class="mbn-item active" data-abn="dashboard" onclick="switchAdminTab('dashboard')">
+      <i class="fa-solid fa-house"></i>
+      <span>Home</span>
+    </button>
+    <button type="button" class="mbn-item" data-abn="data" onclick="switchAdminTab('data')">
+      <i class="fa-solid fa-database"></i>
+      <span>Data</span>
+    </button>
+    <div class="mbn-center-wrap">
+      <button type="button" class="mbn-center-btn" onclick="openAdminMenuFromFooter()" title="Menu Admin">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <span class="mbn-center-label">Menu</span>
+    </div>
+    <button type="button" class="mbn-item" onclick="toggleThemeMode()">
+      <i id="adminBottomThemeIcon" class="fa-solid fa-moon"></i>
+      <span>Tema</span>
+    </button>
+    <button type="button" class="mbn-item" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+      <i class="fa-solid fa-arrow-up"></i>
+      <span>Up</span>
+    </button>
+  </nav>
 
   <!-- MODAL ADMIN LOGIN -->
   <div class="modal fade" id="adminLoginModal" tabindex="-1" aria-hidden="true">
@@ -1248,8 +1707,8 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" defer></script>
   <script>
     const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyLhEnMeHXJnOU0NGDE9rEyrY0J-cZafWvvrSjz6aLha5gii8KW-tn6c7lWEmkVlY18/exec";
     var globalAdminData = [], globalFilteredData = [], globalPublicSettings = {};
@@ -1295,14 +1754,16 @@
         });
       }
 
+      renderAlurPublicView();
+
       fetch(GAS_WEB_APP_URL + '?action=getPublicSettings')
         .then(r => r.json())
         .then(st => {
           globalPublicSettings = st || {};
           if (st.tahunAjaran) updateHeaderTA(st.tahunAjaran);
           if (st.adminWA) document.getElementById('btnFloatingWA').href = 'https://wa.me/' + st.adminWA;
-          if (st.brosurUrl) document.getElementById('iframeBrosur').src = st.brosurUrl;
-          if (st.biayaSmpUrl) document.getElementById('iframeBiaya').src = st.biayaSmpUrl;
+          if (st.brosurUrl) document.getElementById('iframeBrosur').setAttribute('data-src', st.brosurUrl);
+          if (st.biayaSmpUrl) document.getElementById('iframeBiaya').setAttribute('data-src', st.biayaSmpUrl);
           if (st.portalActive === false) {
             document.getElementById('homeSection').classList.add('d-none');
             document.getElementById('portalClosedNotice').classList.remove('d-none');
@@ -1311,6 +1772,61 @@
         })
         .catch(() => renderAlurPublicView());
     });
+
+    /* ========== MOBILE LEFT SIDEBAR & BOTTOM NAV ========== */
+    function toggleMobileLeftSidebar() {
+      var sb = document.getElementById('mobileLeftSidebar');
+      var ov = document.getElementById('mobileSideOverlay');
+      if (!sb || !ov) return;
+      sb.classList.toggle('open');
+      ov.classList.toggle('active');
+    }
+
+    function toggleMobileSidebarCollapse() {
+      var sb = document.getElementById('mobileLeftSidebar');
+      if (sb) sb.classList.toggle('collapsed');
+    }
+
+    function setActiveMobileNav(key) {
+      document.querySelectorAll('.mside-item').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-nav') === key);
+      });
+      document.querySelectorAll('.mbn-item').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-mbn') === key);
+      });
+    }
+
+    function navigateFromMobileMenu(target) {
+      var sb = document.getElementById('mobileLeftSidebar');
+      var ov = document.getElementById('mobileSideOverlay');
+      if (sb && sb.classList.contains('open')) {
+        sb.classList.remove('open');
+        if (ov) ov.classList.remove('active');
+      }
+      setActiveMobileNav(target);
+
+      if (target === 'form') showFormView();
+      else if (target === 'alur') showAlurView('online');
+      else if (target === 'brosur') showBrosurView();
+      else if (target === 'biaya') showBiayaView('smp');
+      else if (target === 'cek') {
+        showHomeView();
+        setTimeout(() => {
+          var box = document.getElementById('cekPendaftaranBox');
+          var inp = document.getElementById('searchKeyword');
+          if (box) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (inp) inp.focus();
+        }, 120);
+      }
+    }
+
+    function loadLazyIframe(id) {
+      var el = document.getElementById(id);
+      if (el && !el.getAttribute('src')) {
+        var src = el.getAttribute('data-src');
+        if (src) el.setAttribute('src', src);
+      }
+    }
 
     function updateLiveClock() {
       var now = new Date();
@@ -1326,6 +1842,8 @@
       var isDark = document.body.classList.toggle('dark-mode');
       localStorage.setItem('spmb_theme', isDark ? 'dark' : 'light');
       document.getElementById('btnThemeToggle').innerHTML = isDark ? '<i class="fa-solid fa-sun"></i>' : '<i class="fa-solid fa-moon"></i>';
+      var abIcon = document.getElementById('adminBottomThemeIcon');
+      if (abIcon) abIcon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
     }
 
     function applyCustomColors(c) {
@@ -1375,6 +1893,12 @@
 
     function showHomeView() {
       hideAllSections();
+      document.body.classList.remove('admin-mode');
+      var abn = document.getElementById('adminBottomNav');
+      var pbn = document.getElementById('publicBottomNav');
+      if (abn) abn.classList.add('d-none');
+      if (pbn) pbn.classList.remove('d-none');
+      setActiveMobileNav('');
       if (globalPublicSettings && globalPublicSettings.portalActive === false) {
         document.getElementById('portalClosedNotice').classList.remove('d-none');
       } else {
@@ -1383,11 +1907,24 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showFormView() { hideAllSections(); document.getElementById('formSection').classList.remove('d-none'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-    function showBrosurView() { hideAllSections(); document.getElementById('brosurSection').classList.remove('d-none'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function showFormView() {
+      hideAllSections();
+      setActiveMobileNav('form');
+      document.getElementById('formSection').classList.remove('d-none');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showBrosurView() {
+      hideAllSections();
+      setActiveMobileNav('brosur');
+      document.getElementById('brosurSection').classList.remove('d-none');
+      loadLazyIframe('iframeBrosur');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function showAlurView(tab) {
       hideAllSections();
+      setActiveMobileNav('alur');
       document.getElementById('alurSection').classList.remove('d-none');
       switchAlurTab(tab || 'online');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1403,6 +1940,7 @@
 
     function showBiayaView(tab) {
       hideAllSections();
+      setActiveMobileNav('biaya');
       document.getElementById('biayaSection').classList.remove('d-none');
       switchBiayaTab(tab || 'smp');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1460,6 +1998,19 @@
       document.getElementById('sidebarOverlay').classList.toggle('active');
     }
 
+    function toggleAdminSidebarCollapse() {
+      var sb = document.getElementById('adminSidebar');
+      if (sb) sb.classList.toggle('collapsed');
+    }
+
+    function openAdminMenuFromFooter() {
+      if (window.innerWidth <= 767.98) {
+        toggleSidebar();
+      } else {
+        toggleAdminSidebarCollapse();
+      }
+    }
+
     function openAdminModal() { new bootstrap.Modal(document.getElementById('adminLoginModal')).show(); }
 
     function handleAdminLogin(e) {
@@ -1478,7 +2029,12 @@
           globalAdminData = res.data || [];
           populateAdminUI(res.settings || {});
           hideAllSections();
+          document.body.classList.add('admin-mode');
           document.getElementById('adminSection').classList.remove('d-none');
+          var abn = document.getElementById('adminBottomNav');
+          var pbn = document.getElementById('publicBottomNav');
+          if (abn) abn.classList.remove('d-none');
+          if (pbn) pbn.classList.add('d-none');
           switchAdminTab('dashboard');
           showSuccessAlert('Berhasil', 'Selamat datang di Admin Panel.');
         } else showErrorAlert('Gagal Login', res.message);
@@ -1492,11 +2048,8 @@
       document.getElementById('statSMA').innerText = globalAdminData.filter(i => (i.jenjang || '').toUpperCase().includes('SMA')).length;
 
       var taList = [...new Set(globalAdminData.map(i => i.tahunAjaran).filter(Boolean))];
-      var filterTA = document.getElementById('filterTA');
-      filterTA.innerHTML = '<option value="Semua">Semua TA</option>' + taList.map(t => `<option value="${t}">${t}</option>`).join('');
-
-      var archSel = document.getElementById('archiveYearSelect');
-      archSel.innerHTML = '<option value="Semua">-- Pilih Tahun Ajaran --</option>' + taList.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('filterTA').innerHTML = '<option value="Semua">Semua TA</option>' + taList.map(t => `<option value="${t}">${t}</option>`).join('');
+      document.getElementById('archiveYearSelect').innerHTML = '<option value="Semua">-- Pilih Tahun Ajaran --</option>' + taList.map(t => `<option value="${t}">${t}</option>`).join('');
 
       var off = st.alurOfflinePoints || defaultOfflineList;
       for (var i = 1; i <= 6; i++) document.getElementById('editOffline' + i).value = off[i - 1] || '';
@@ -1541,6 +2094,9 @@
         var p = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1));
         if (n) n.classList.toggle('active', t === tab);
         if (p) p.classList.toggle('d-none', t !== tab);
+      });
+      document.querySelectorAll('#adminBottomNav .mbn-item[data-abn]').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-abn') === tab);
       });
       if (window.innerWidth <= 767.98) {
         document.getElementById('adminSidebar').classList.remove('show-mobile');
